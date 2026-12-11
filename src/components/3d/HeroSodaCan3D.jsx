@@ -39,33 +39,47 @@ function HeroSodaCan3D({
     []
   );
 
-  // Label follows the body curvature
+  // Label follows the actual can profile
   const labelPoints = useMemo(
     () => [
-      new THREE.Vector2(0, -1.20),
-      new THREE.Vector2(0.50, -1.20),
-      new THREE.Vector2(0.57, -1.18),
-      new THREE.Vector2(0.63, -1.10),
-      new THREE.Vector2(0.68, -1.02),
-      new THREE.Vector2(0.68, 0.96),
-      new THREE.Vector2(0.66, 1.04),
-      new THREE.Vector2(0.61, 1.12),
-      new THREE.Vector2(0.56, 1.17),
-      new THREE.Vector2(0.56, 1.20),
-      new THREE.Vector2(0, 1.20),
+      // Bottom label edge
+      new THREE.Vector2(0, -1.145),
+      new THREE.Vector2(0.638, -1.145),
+
+      // Bottom shoulder
+      new THREE.Vector2(0.66, -1.10),
+      new THREE.Vector2(0.67, -1.02),
+
+      // Straight body
+      new THREE.Vector2(0.67, 0.96),
+
+      // Complete curved top shoulder
+      new THREE.Vector2(0.65, 1.04),
+      new THREE.Vector2(0.60, 1.12),
+      new THREE.Vector2(0.55, 1.17),
+
+      // Extend label close to the top rolled rim
+      new THREE.Vector2(0.55, 1.205),
+
+      // Close the curved surface
+      new THREE.Vector2(0, 1.205),
     ],
     []
   );
 
-  // Create curved label mesh with cylindrical UVs
+  // Generate curved cylindrical label
   const labelGeometry = useMemo(() => {
-    const segments = 192;
+    const segments = 256;
+
     const vertices = [];
     const uvs = [];
     const indices = [];
 
+    const minY = labelPoints[0].y;
+    const maxY = labelPoints[labelPoints.length - 1].y;
+
     for (let j = 0; j < labelPoints.length; j++) {
-      const radius = labelPoints[j].x;
+      const radius = labelPoints[j].x + 0.003;
       const y = labelPoints[j].y;
 
       for (let i = 0; i <= segments; i++) {
@@ -78,7 +92,10 @@ function HeroSodaCan3D({
           radius * Math.cos(angle)
         );
 
-        uvs.push(u, (y + 1.20) / 2.40);
+        uvs.push(
+          u,
+          (y - minY) / (maxY - minY)
+        );
       }
     }
 
@@ -110,6 +127,7 @@ function HeroSodaCan3D({
     return geometry;
   }, [labelPoints]);
 
+  // Continuous rotation
   useFrame((_, delta) => {
     if (canRef.current) {
       canRef.current.rotation.y += delta * rotationSpeed;
@@ -118,10 +136,9 @@ function HeroSodaCan3D({
 
   return (
     <group ref={canRef}>
-
       {/* Aluminium can body */}
       <mesh castShadow receiveShadow>
-        <latheGeometry args={[bodyPoints, 192]} />
+        <latheGeometry args={[bodyPoints, 256]} />
 
         <meshPhysicalMaterial
           color={color}
@@ -133,21 +150,24 @@ function HeroSodaCan3D({
         />
       </mesh>
 
-      {/* Printed artwork - physically reacts to light */}
-      <mesh geometry={labelGeometry}>
+      {/* Curved printed label */}
+      <mesh geometry={labelGeometry} renderOrder={1}>
         <meshPhysicalMaterial
           map={labelTexture}
           color="#FFFFFF"
-          metalness={0.12}
-          roughness={0.42}
-          clearcoat={0.35}
+          metalness={0.08}
+          roughness={0.4}
+          clearcoat={0.3}
           clearcoatRoughness={0.3}
           envMapIntensity={0.7}
           side={THREE.DoubleSide}
+          polygonOffset
+          polygonOffsetFactor={-1}
+          polygonOffsetUnits={-1}
         />
       </mesh>
 
-      {/* Top lid */}
+      {/* Top aluminium lid */}
       <mesh position={[0, 1.215, 0]}>
         <cylinderGeometry args={[0.55, 0.55, 0.025, 128]} />
         <meshStandardMaterial
@@ -168,7 +188,7 @@ function HeroSodaCan3D({
         />
       </mesh>
 
-      {/* Rolled top rim */}
+      {/* Rolled top aluminium rim */}
       <mesh
         position={[0, 1.195, 0]}
         rotation={[Math.PI / 2, 0, 0]}
@@ -215,7 +235,7 @@ function HeroSodaCan3D({
         />
       </mesh>
 
-      {/* Bottom rolled edge */}
+      {/* Bottom rolled aluminium edge */}
       <mesh
         position={[0, -1.205, 0]}
         rotation={[Math.PI / 2, 0, 0]}
@@ -227,7 +247,6 @@ function HeroSodaCan3D({
           roughness={0.2}
         />
       </mesh>
-
     </group>
   );
 }
