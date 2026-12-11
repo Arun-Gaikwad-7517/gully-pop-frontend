@@ -1,0 +1,165 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  --gully-dark: #211936;
+  --gully-purple: #6437A8;
+  --gully-orange: #F47732;
+  --gully-lime: #D5F36B;
+  --gully-white: #FFF2D9;
+  --gully-pink: #F45A9D;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--gully-dark);
+  color: var(--gully-white);
+  font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Anton', sans-serif;
+  text-transform: uppercase;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--gully-orange);
+  color: var(--gully-dark);
+}
+
+
+/* GULLY POP liquid surface animation */
+
+@keyframes sodaWave {
+  0% {
+    transform: translateX(-5%) rotate(0deg);
+  }
+
+  50% {
+    transform: translateX(5%) rotate(4deg);
+  }
+
+  100% {
+    transform: translateX(-5%) rotate(0deg);
+  }
+}
+
+.soda-wave {
+  animation: sodaWave 2s ease-in-out infinite;
+}
+
+
+@keyframes sodaWave {
+  0% {
+    transform: translateX(-5%) rotate(0deg);
+  }
+
+  50% {
+    transform: translateX(5%) rotate(4deg);
+  }
+
+  100% {
+    transform: translateX(-5%) rotate(0deg);
+  }
+}
+
+.soda-wave {
+  animation: sodaWave 2s ease-in-out infinite;
+}
+
+
+
+/* GULLY POP - HERO CAN ARRANGEMENT */
+
+.hero-can {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  user-select: none;
+}
+
+.orange-position {
+  z-index: 2;
+  margin-left: -115px;
+  margin-top: 30px;
+}
+
+.berry-position {
+  z-index: 4;
+  margin-left: -35px;
+  margin-top: -65px;
+}
+
+.lime-position {
+  z-index: 3;
+  margin-left: 65px;
+  margin-top: 5px;
+}
+
+.mango-position {
+  z-index: 5;
+  margin-left: 140px;
+  margin-top: -45px;
+}
+
+@media (max-width: 640px) {
+  .orange-position {
+    margin-left: -85px;
+    margin-top: 25px;
+  }
+
+  .berry-position {
+    margin-left: -27px;
+    margin-top: -45px;
+  }
+
+  .lime-position {
+    margin-left: 40px;
+    margin-top: 5px;
+  }
+
+  .mango-position {
+    margin-left: 95px;
+    margin-top: -30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-can {
+    will-change: auto;
+  }
+}
+
+.hero-can {
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  user-select: none;
+} 
