@@ -274,60 +274,135 @@ function CheckoutModal({ items = [], product, quantity = 1, onClose, onOrderSucc
 
   const totalAmount = totalQuantity * 49;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setError("");
 
-    if (!customerName.trim()) {
-      setError("Please enter your name.");
-      return;
+  //   if (!customerName.trim()) {
+  //     setError("Please enter your name.");
+  //     return;
+  //   }
+
+  //   if (!/^[6-9]\d{9}$/.test(phone)) {
+  //     setError("Please enter a valid 10-digit Indian mobile number.");
+  //     return;
+  //   }
+
+  //   if (checkoutItems.length === 0) {
+  //     setError("Your cart is empty. Please add a flavour first.");
+  //     return;
+  //   }
+
+  //   setIsLoading(true);
+
+  //   try {
+  //     const API_URL =
+  //       import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+  //     const response = await fetch(`${API_URL}/api/orders`, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         customer_name: customerName.trim(),
+  //         phone,
+  //         items: checkoutItems.map((item) => ({
+  //           flavour: item.name,
+  //           quantity: Number(item.quantity),
+  //         })),
+  //       }),
+  //     });
+
+  //     const data = await response.json();
+
+  //     if (!response.ok) {
+  //       throw new Error(data.message || "Unable to place your order.");
+  //     }
+
+  //     setOrder(data);
+  //     onOrderSuccess?.();
+  //   } catch (err) {
+  //     setError(err.message || "Something went wrong. Please try again.");
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
+
+  if (!customerName.trim()) {
+    setError("Please enter your name.");
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    setError("Please enter a valid 10-digit Indian mobile number.");
+    return;
+  }
+
+  if (checkoutItems.length === 0) {
+    setError("Your cart is empty. Please add a flavour first.");
+    return;
+  }
+
+  // Save the checkout details before clearing the cart.
+  const checkoutTotal = totalAmount;
+  const orderedItems = [...checkoutItems];
+
+  setIsLoading(true);
+
+  try {
+    const API_URL =
+      import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+    const response = await fetch(`${API_URL}/api/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        customer_name: customerName.trim(),
+        phone,
+        items: orderedItems.map((item) => ({
+          flavour: item.name,
+          quantity: Number(item.quantity),
+        })),
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to place your order.");
     }
 
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      setError("Please enter a valid 10-digit Indian mobile number.");
-      return;
-    }
+    // Handle both direct and nested API responses.
+    const savedOrder = data.order || data;
 
-    if (checkoutItems.length === 0) {
-      setError("Your cart is empty. Please add a flavour first.");
-      return;
-    }
+    // Preserve the order details even after the cart is cleared.
+    setOrder({
+      ...savedOrder,
+      items: savedOrder.items || orderedItems,
+      total_amount:
+        Number(savedOrder.total_amount) > 0
+          ? Number(savedOrder.total_amount)
+          : checkoutTotal,
+    });
 
-    setIsLoading(true);
+    // Clear the cart only after saving the order summary.
+    onOrderSuccess?.();
 
-    try {
-      const API_URL =
-        import.meta.env.VITE_API_URL || "http://localhost:5000";
+  } catch (err) {
+    setError(err.message || "Something went wrong. Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
-      const response = await fetch(`${API_URL}/api/orders`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          customer_name: customerName.trim(),
-          phone,
-          items: checkoutItems.map((item) => ({
-            flavour: item.name,
-            quantity: Number(item.quantity),
-          })),
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to place your order.");
-      }
-
-      setOrder(data);
-      onOrderSuccess?.();
-    } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-5">
